@@ -1,0 +1,2 @@
+# ADS506-Group8-Final
+ADS506 Group 8 Final Project — a complete time series analysis and forecasting project using R. Includes exploratory data analysis, model comparison (ETS, TSLM, ARIMA), forecasting, and visualization following the ADS506 learning outcomes.
