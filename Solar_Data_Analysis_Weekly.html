@@ -1,0 +1,1815 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.5.57">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Luigi Salemi">
+
+<title>Houston Solar Irradiation Analysis</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { display: inline-block; text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="Solar_Data_Analysis_Weekly_files/libs/clipboard/clipboard.min.js"></script>
+<script src="Solar_Data_Analysis_Weekly_files/libs/quarto-html/quarto.js"></script>
+<script src="Solar_Data_Analysis_Weekly_files/libs/quarto-html/popper.min.js"></script>
+<script src="Solar_Data_Analysis_Weekly_files/libs/quarto-html/tippy.umd.min.js"></script>
+<script src="Solar_Data_Analysis_Weekly_files/libs/quarto-html/anchor.min.js"></script>
+<link href="Solar_Data_Analysis_Weekly_files/libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="Solar_Data_Analysis_Weekly_files/libs/quarto-html/quarto-syntax-highlighting.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="Solar_Data_Analysis_Weekly_files/libs/bootstrap/bootstrap.min.js"></script>
+<link href="Solar_Data_Analysis_Weekly_files/libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="Solar_Data_Analysis_Weekly_files/libs/bootstrap/bootstrap.min.css" rel="stylesheet" id="quarto-bootstrap" data-mode="light">
+
+
+</head>
+
+<body>
+
+<div id="quarto-content" class="page-columns page-rows-contents page-layout-article">
+<div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+  <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Table of contents</h2>
+   
+  <ul>
+  <li><a href="#the-hook" id="toc-the-hook" class="nav-link active" data-scroll-target="#the-hook">The Hook</a></li>
+  <li><a href="#data-preparation" id="toc-data-preparation" class="nav-link" data-scroll-target="#data-preparation">Data Preparation</a>
+  <ul class="collapse">
+  <li><a href="#load-raw-data" id="toc-load-raw-data" class="nav-link" data-scroll-target="#load-raw-data">Load Raw Data</a></li>
+  <li><a href="#data-aggregation" id="toc-data-aggregation" class="nav-link" data-scroll-target="#data-aggregation">Data Aggregation</a></li>
+  </ul></li>
+  <li><a href="#exploratory-data-analysis-week-1" id="toc-exploratory-data-analysis-week-1" class="nav-link" data-scroll-target="#exploratory-data-analysis-week-1">Exploratory Data Analysis (Week 1)</a>
+  <ul class="collapse">
+  <li><a href="#time-series-plot" id="toc-time-series-plot" class="nav-link" data-scroll-target="#time-series-plot">Time Series Plot</a></li>
+  <li><a href="#stl-decomposition" id="toc-stl-decomposition" class="nav-link" data-scroll-target="#stl-decomposition">STL Decomposition</a></li>
+  <li><a href="#monthly-distribution" id="toc-monthly-distribution" class="nav-link" data-scroll-target="#monthly-distribution">Monthly Distribution</a></li>
+  <li><a href="#moving-average-smoothing-week-2" id="toc-moving-average-smoothing-week-2" class="nav-link" data-scroll-target="#moving-average-smoothing-week-2">Moving Average Smoothing (Week 2)</a></li>
+  </ul></li>
+  <li><a href="#the-rising-insight" id="toc-the-rising-insight" class="nav-link" data-scroll-target="#the-rising-insight">The Rising Insight</a></li>
+  <li><a href="#stationarity-check-week-3" id="toc-stationarity-check-week-3" class="nav-link" data-scroll-target="#stationarity-check-week-3">Stationarity Check (Week 3)</a></li>
+  <li><a href="#train-test-split" id="toc-train-test-split" class="nav-link" data-scroll-target="#train-test-split">Train-Test Split</a></li>
+  <li><a href="#forecasting-methods-week-2-3" id="toc-forecasting-methods-week-2-3" class="nav-link" data-scroll-target="#forecasting-methods-week-2-3">Forecasting Methods (Week 2-3)</a>
+  <ul class="collapse">
+  <li><a href="#method-1-seasonal-naive-snaive" id="toc-method-1-seasonal-naive-snaive" class="nav-link" data-scroll-target="#method-1-seasonal-naive-snaive">Method 1: Seasonal Naive (SNAIVE)</a></li>
+  <li><a href="#method-2-ets-exponential-smoothing" id="toc-method-2-ets-exponential-smoothing" class="nav-link" data-scroll-target="#method-2-ets-exponential-smoothing">Method 2: ETS (Exponential Smoothing)</a></li>
+  <li><a href="#method-3-arima" id="toc-method-3-arima" class="nav-link" data-scroll-target="#method-3-arima">Method 3: ARIMA</a></li>
+  <li><a href="#method-4-tslm-time-series-linear-model" id="toc-method-4-tslm-time-series-linear-model" class="nav-link" data-scroll-target="#method-4-tslm-time-series-linear-model">Method 4: TSLM (Time Series Linear Model)</a></li>
+  </ul></li>
+  <li><a href="#model-comparison-week-2" id="toc-model-comparison-week-2" class="nav-link" data-scroll-target="#model-comparison-week-2">Model Comparison (Week 2)</a>
+  <ul class="collapse">
+  <li><a href="#accuracy-metrics" id="toc-accuracy-metrics" class="nav-link" data-scroll-target="#accuracy-metrics">Accuracy Metrics</a></li>
+  </ul></li>
+  <li><a href="#cross-validation-week-4" id="toc-cross-validation-week-4" class="nav-link" data-scroll-target="#cross-validation-week-4">Cross-Validation (Week 4)</a></li>
+  <li><a href="#model-ensemble-week-4" id="toc-model-ensemble-week-4" class="nav-link" data-scroll-target="#model-ensemble-week-4">Model Ensemble (Week 4)</a></li>
+  <li><a href="#residual-analysis" id="toc-residual-analysis" class="nav-link" data-scroll-target="#residual-analysis">Residual Analysis</a></li>
+  <li><a href="#the-aha-moment" id="toc-the-aha-moment" class="nav-link" data-scroll-target="#the-aha-moment">The Aha Moment</a></li>
+  <li><a href="#the-solution" id="toc-the-solution" class="nav-link" data-scroll-target="#the-solution">The Solution</a>
+  <ul class="collapse">
+  <li><a href="#methods-covered-ads-506-syllabus" id="toc-methods-covered-ads-506-syllabus" class="nav-link" data-scroll-target="#methods-covered-ads-506-syllabus">Methods Covered (ADS 506 Syllabus)</a></li>
+  </ul></li>
+  <li><a href="#next-steps" id="toc-next-steps" class="nav-link" data-scroll-target="#next-steps">Next Steps</a>
+  <ul class="collapse">
+  <li><a href="#year-future-forecast-2026-2046" id="toc-year-future-forecast-2026-2046" class="nav-link" data-scroll-target="#year-future-forecast-2026-2046">20-Year Future Forecast (2026-2046)</a>
+  <ul class="collapse">
+  <li><a href="#winner-model-tslm-forecast-2020-2040" id="toc-winner-model-tslm-forecast-2020-2040" class="nav-link" data-scroll-target="#winner-model-tslm-forecast-2020-2040">Winner Model: TSLM Forecast (2020-2040)</a></li>
+  </ul></li>
+  <li><a href="#annual-energy-production-forecast-2020-2040" id="toc-annual-energy-production-forecast-2020-2040" class="nav-link" data-scroll-target="#annual-energy-production-forecast-2020-2040">Annual Energy Production Forecast (2020-2040)</a></li>
+  <li><a href="#year-forecast-summary" id="toc-year-forecast-summary" class="nav-link" data-scroll-target="#year-forecast-summary">21-Year Forecast Summary</a></li>
+  <li><a href="#practical-considerations-for-pv-system-design" id="toc-practical-considerations-for-pv-system-design" class="nav-link" data-scroll-target="#practical-considerations-for-pv-system-design">Practical Considerations for PV System Design</a></li>
+  </ul></li>
+  </ul>
+</nav>
+</div>
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Houston Solar Irradiation Analysis</h1>
+<p class="subtitle lead">ADS 506 Final Project - Time Series Forecasting</p>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    <div>
+    <div class="quarto-title-meta-heading">Author</div>
+    <div class="quarto-title-meta-contents">
+             <p>Luigi Salemi </p>
+          </div>
+  </div>
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(lubridate)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(fpp3)</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(knitr)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+</div>
+<section id="the-hook" class="level1">
+<h1>The Hook</h1>
+<p>Imagine installing solar panels on your Houston home in 2026. How much energy can you expect over the next 20 years? Can we predict it reliably?</p>
+<p>To answer this, we analyzed <strong>20 years of Houston solar irradiation data</strong> (2000-2019) using time series forecasting methods from ADS 506.</p>
+<hr>
+</section>
+<section id="data-preparation" class="level1">
+<h1>Data Preparation</h1>
+<section id="load-raw-data" class="level2">
+<h2 class="anchored" data-anchor-id="load-raw-data">Load Raw Data</h2>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>df <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"/Users/aarongabriel/Downloads/Houston_Solar_2000_2019.csv"</span>)</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>df<span class="sc">$</span>Timestamp <span class="ot">&lt;-</span> <span class="fu">as.POSIXct</span>(df<span class="sc">$</span>Timestamp)</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>df<span class="sc">$</span>Date <span class="ot">&lt;-</span> <span class="fu">as.Date</span>(df<span class="sc">$</span>Timestamp)</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">"Total records:"</span>, <span class="fu">nrow</span>(df), <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>Total records: 350640 </code></pre>
+</div>
+<details class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">"Readings per day:"</span>, <span class="dv">48</span>, <span class="st">"(every 30 minutes)</span><span class="sc">\n</span><span class="st">"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>Readings per day: 48 (every 30 minutes)</code></pre>
+</div>
+<details class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">"Date range:"</span>, <span class="fu">as.character</span>(<span class="fu">min</span>(df<span class="sc">$</span>Date)), <span class="st">"to"</span>, <span class="fu">as.character</span>(<span class="fu">max</span>(df<span class="sc">$</span>Date)), <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>Date range: 2000-01-01 to 2019-12-31 </code></pre>
+</div>
+</div>
+</section>
+<section id="data-aggregation" class="level2">
+<h2 class="anchored" data-anchor-id="data-aggregation">Data Aggregation</h2>
+<p>The raw data has 48 readings per day in W/m² (power). To get weekly energy, we sum all readings over the 7-day period:</p>
+<p><strong>Formula:</strong> <code>Weekly Total (Wh/m²) = sum(GHI) × 0.5 hours</code></p>
+<p>The × 0.5 converts power (Watts) to energy (Watt-hours) since each reading covers 30 minutes. Aggregating to weekly totals smooths out daily noise and allows our models to capture the 52-week seasonal pattern effectively.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>weekly_data <span class="ot">&lt;-</span> df <span class="sc">%&gt;%</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">Week =</span> <span class="fu">yearweek</span>(Date)) <span class="sc">%&gt;%</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(Week) <span class="sc">%&gt;%</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Summing GHI (W/m2) * 0.5h gives energy (Wh/m2)</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>    <span class="co"># We sum all readings in the week to get Weekly Total Energy</span></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">Weekly_Total_GHI =</span> <span class="fu">sum</span>(GHI) <span class="sc">*</span> <span class="fl">0.5</span> </span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>  ) </span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>houston_ts <span class="ot">&lt;-</span> weekly_data <span class="sc">%&gt;%</span> <span class="fu">as_tsibble</span>(<span class="at">index =</span> Week)</span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">"Total weeks:"</span>, <span class="fu">nrow</span>(houston_ts), <span class="st">"</span><span class="sc">\n</span><span class="st">"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>Total weeks: 1045 </code></pre>
+</div>
+</div>
+</section>
+</section>
+<section id="exploratory-data-analysis-week-1" class="level1">
+<h1>Exploratory Data Analysis (Week 1)</h1>
+<section id="time-series-plot" class="level2">
+<h2 class="anchored" data-anchor-id="time-series-plot">Time Series Plot</h2>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>houston_ts <span class="sc">%&gt;%</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">autoplot</span>(Weekly_Total_GHI) <span class="sc">+</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Houston Daily Solar Energy (2000-2019)"</span>,</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>       <span class="at">x =</span> <span class="st">"Year"</span>, <span class="at">y =</span> <span class="st">"Daily Total GHI (Wh/m2)"</span>) <span class="sc">+</span></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_smooth</span>(<span class="at">method =</span> <span class="st">"loess"</span>, <span class="at">se =</span> <span class="cn">FALSE</span>, <span class="at">color =</span> <span class="st">"red"</span>, <span class="at">linewidth =</span> <span class="fl">0.8</span>) <span class="sc">+</span></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">14</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="Solar_Data_Analysis_Weekly_files/figure-html/unnamed-chunk-3-1.png" class="img-fluid figure-img" width="1152"></p>
+</figure>
+</div>
+</div>
+</div>
+<p><strong>Interpretation:</strong> The time series shows a clear repeating yearly pattern - the “heartbeat” of solar energy. The red trend line shows no significant long-term increase or decrease, which makes sense since solar patterns are driven by Earth’s orbit and tilt, not changing over time.</p>
+</section>
+<section id="stl-decomposition" class="level2">
+<h2 class="anchored" data-anchor-id="stl-decomposition">STL Decomposition</h2>
+<p>STL (Seasonal and Trend decomposition using Loess) breaks down the time series into three components: <strong>Trend</strong>, <strong>Seasonal</strong>, and <strong>Remainder</strong>.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>stl_decomp <span class="ot">&lt;-</span> houston_ts <span class="sc">%&gt;%</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">model</span>(<span class="fu">STL</span>(Weekly_Total_GHI <span class="sc">~</span> <span class="fu">season</span>(<span class="at">period =</span> <span class="dv">365</span>))) <span class="sc">%&gt;%</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">components</span>()</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>stl_decomp <span class="sc">%&gt;%</span></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">autoplot</span>() <span class="sc">+</span></span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"STL Decomposition of Solar Irradiation"</span>) <span class="sc">+</span></span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">12</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="Solar_Data_Analysis_Weekly_files/figure-html/unnamed-chunk-4-1.png" class="img-fluid figure-img" width="1152"></p>
+</figure>
+</div>
+</div>
+</div>
+<p><strong>Interpretation:</strong></p>
+<ul>
+<li><strong>Trend:</strong> Nearly flat, confirming no long-term change in solar patterns</li>
+<li><strong>Seasonal:</strong> Strong yearly cycle with ~4,000 Wh/m2 swing between summer and winter</li>
+<li><strong>Remainder:</strong> Daily weather variability (clouds, storms) that cannot be predicted from seasonality alone</li>
+</ul>
+</section>
+<section id="monthly-distribution" class="level2">
+<h2 class="anchored" data-anchor-id="monthly-distribution">Monthly Distribution</h2>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>monthly_medians <span class="ot">&lt;-</span> weekly_data <span class="sc">%&gt;%</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">Month =</span> <span class="fu">month</span>(<span class="fu">as.Date</span>(Week), <span class="at">label =</span> <span class="cn">TRUE</span>)) <span class="sc">%&gt;%</span></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(Month) <span class="sc">%&gt;%</span></span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">Median =</span> <span class="fu">median</span>(Weekly_Total_GHI))</span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a><span class="co"># Plot the distribution</span></span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>weekly_data <span class="sc">%&gt;%</span></span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">Month =</span> <span class="fu">month</span>(<span class="fu">as.Date</span>(Week), <span class="at">label =</span> <span class="cn">TRUE</span>)) <span class="sc">%&gt;%</span></span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(monthly_medians, <span class="at">by =</span> <span class="st">"Month"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">x =</span> Month, <span class="at">y =</span> Weekly_Total_GHI, <span class="at">fill =</span> Median)) <span class="sc">+</span></span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_boxplot</span>(<span class="at">show.legend =</span> <span class="cn">TRUE</span>) <span class="sc">+</span></span>
+<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Updated midpoint for Weekly scale (approx 4500 * 7)</span></span>
+<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_fill_gradient2</span>(<span class="at">low =</span> <span class="st">"steelblue"</span>, <span class="at">mid =</span> <span class="st">"lightyellow"</span>, <span class="at">high =</span> <span class="st">"coral"</span>,</span>
+<span id="cb12-14"><a href="#cb12-14" aria-hidden="true" tabindex="-1"></a>                       <span class="at">midpoint =</span> <span class="dv">31500</span>, <span class="at">name =</span> <span class="st">"Median</span><span class="sc">\n</span><span class="st">(Wh/m2)"</span>) <span class="sc">+</span></span>
+<span id="cb12-15"><a href="#cb12-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Monthly Solar Energy Distribution (Weekly Aggregation)"</span>,</span>
+<span id="cb12-16"><a href="#cb12-16" aria-hidden="true" tabindex="-1"></a>       <span class="at">subtitle =</span> <span class="st">"Weekly Total = sum(GHI) x 0.5 hrs over 7 days"</span>,</span>
+<span id="cb12-17"><a href="#cb12-17" aria-hidden="true" tabindex="-1"></a>       <span class="at">x =</span> <span class="st">"Month"</span>, <span class="at">y =</span> <span class="st">"Weekly Total GHI (Wh/m2)"</span>) <span class="sc">+</span></span>
+<span id="cb12-18"><a href="#cb12-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">14</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="Solar_Data_Analysis_Weekly_files/figure-html/unnamed-chunk-5-1.png" class="img-fluid figure-img" width="960"></p>
+</figure>
+</div>
+</div>
+</div>
+<p><strong>Interpretation:</strong> June has the highest median (~6,600 Wh/m2/day) while December has the lowest (~2,650 Wh/m2/day). This represents a <strong>2.5x difference</strong> between summer and winter. The boxplots also show more variability in winter months due to weather systems.</p>
+</section>
+<section id="moving-average-smoothing-week-2" class="level2">
+<h2 class="anchored" data-anchor-id="moving-average-smoothing-week-2">Moving Average Smoothing (Week 2)</h2>
+<p>Moving averages help reveal underlying trends by smoothing out short-term fluctuations.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>houston_ts <span class="sc">%&gt;%</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>    <span class="co"># 4-Week Moving Average (approx 1 Month)</span></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">MA_4 =</span> slider<span class="sc">::</span><span class="fu">slide_dbl</span>(Weekly_Total_GHI, mean, <span class="at">.before =</span> <span class="dv">2</span>, <span class="at">.after =</span> <span class="dv">1</span>, <span class="at">.complete =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>    <span class="co"># 13-Week Moving Average (approx 1 Quarter)</span></span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">MA_13 =</span> slider<span class="sc">::</span><span class="fu">slide_dbl</span>(Weekly_Total_GHI, mean, <span class="at">.before =</span> <span class="dv">6</span>, <span class="at">.after =</span> <span class="dv">6</span>, <span class="at">.complete =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">%&gt;%</span></span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Convert 'Week' index to Date for plotting</span></span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">x =</span> <span class="fu">as.Date</span>(Week))) <span class="sc">+</span></span>
+<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="fu">aes</span>(<span class="at">y =</span> Weekly_Total_GHI), <span class="at">alpha =</span> <span class="fl">0.3</span>, <span class="at">color =</span> <span class="st">"gray"</span>) <span class="sc">+</span></span>
+<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="fu">aes</span>(<span class="at">y =</span> MA_4, <span class="at">color =</span> <span class="st">"4-Week MA"</span>), <span class="at">linewidth =</span> <span class="fl">0.6</span>) <span class="sc">+</span></span>
+<span id="cb13-12"><a href="#cb13-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="fu">aes</span>(<span class="at">y =</span> MA_13, <span class="at">color =</span> <span class="st">"13-Week MA"</span>), <span class="at">linewidth =</span> <span class="dv">1</span>) <span class="sc">+</span></span>
+<span id="cb13-13"><a href="#cb13-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_color_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"4-Week MA"</span> <span class="ot">=</span> <span class="st">"steelblue"</span>, <span class="st">"13-Week MA"</span> <span class="ot">=</span> <span class="st">"coral"</span>)) <span class="sc">+</span></span>
+<span id="cb13-14"><a href="#cb13-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Moving Average Smoothing (Weekly Aggregation)"</span>,</span>
+<span id="cb13-15"><a href="#cb13-15" aria-hidden="true" tabindex="-1"></a>       <span class="at">subtitle =</span> <span class="st">"Gray = Weekly values, Blue = 4-Week MA (Month), Red = 13-Week MA (Quarter)"</span>,</span>
+<span id="cb13-16"><a href="#cb13-16" aria-hidden="true" tabindex="-1"></a>       <span class="at">x =</span> <span class="st">"Year"</span>, <span class="at">y =</span> <span class="st">"Weekly Total GHI (Wh/m2)"</span>, <span class="at">color =</span> <span class="st">""</span>) <span class="sc">+</span></span>
+<span id="cb13-17"><a href="#cb13-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">14</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="Solar_Data_Analysis_Weekly_files/figure-html/unnamed-chunk-6-1.png" class="img-fluid figure-img" width="1152"></p>
+</figure>
+</div>
+</div>
+</div>
+<p><strong>Interpretation:</strong> The <strong>4-week moving average (Blue)</strong> smooths out short-term weekly weather volatility, making the monthly patterns clearer. The <strong>13-week moving average (Red)</strong> highlights the broad seasonal “heartbeat” of the data, showing the smooth transition between summer peaks and winter troughs without the distraction of individual cloudy weeks.</p>
+</section>
+</section>
+<section id="the-rising-insight" class="level1">
+<h1>The Rising Insight</h1>
+<p>From our exploratory analysis, we discovered three key patterns:</p>
+<ol type="1">
+<li><strong>Strong yearly seasonality</strong> - Summer weeks produce <strong>~2.1x</strong> more energy than winter weeks.</li>
+<li><strong>No long-term trend</strong> - Solar irradiation is stable over 20 years (driven by Earth’s orbit, not climate change), indicated by the consistent height of the red peaks.</li>
+<li><strong>High week-to-week variability</strong> - Even with aggregation, weather (clouds, storms) causes fluctuations around the smooth seasonal curve.</li>
+</ol>
+<p>These insights tell us: any forecasting method must capture the <strong>52-week seasonal pattern</strong> to be accurate. Methods that ignore this long seasonality will fail.</p>
+<hr>
+</section>
+<section id="stationarity-check-week-3" class="level1">
+<h1>Stationarity Check (Week 3)</h1>
+<p>Before applying ARIMA, we check if the data is stationary using the KPSS test.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>houston_ts <span class="sc">%&gt;%</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">features</span>(Weekly_Total_GHI, unitroot_kpss)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 1 × 2
+  kpss_stat kpss_pvalue
+      &lt;dbl&gt;       &lt;dbl&gt;
+1    0.0436         0.1</code></pre>
+</div>
+</div>
+<p><strong>Interpretation:</strong> The KPSS statistic and p-value tell us whether the series is stationary. A small p-value (&lt; 0.05) suggests the series is NOT stationary and may need differencing. For seasonal data like ours, the strong yearly pattern means we may need seasonal differencing.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Check number of differences needed</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>houston_ts <span class="sc">%&gt;%</span></span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">features</span>(Weekly_Total_GHI, unitroot_ndiffs)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 1 × 1
+  ndiffs
+   &lt;int&gt;
+1      0</code></pre>
+</div>
+</div>
+</section>
+<section id="train-test-split" class="level1">
+<h1>Train-Test Split</h1>
+<p>We use 2000-2018 for training (19 years) and 2019 for testing (1 year).</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>train_ts <span class="ot">&lt;-</span> houston_ts <span class="sc">%&gt;%</span> <span class="fu">filter</span>(<span class="fu">year</span>(Week) <span class="sc">&lt;</span> <span class="dv">2019</span>)</span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>test_ts <span class="ot">&lt;-</span> houston_ts <span class="sc">%&gt;%</span> <span class="fu">filter</span>(<span class="fu">year</span>(Week) <span class="sc">&gt;=</span> <span class="dv">2019</span>)</span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">"Training:"</span>, <span class="fu">nrow</span>(train_ts), <span class="st">"days (2000-2018)</span><span class="sc">\n</span><span class="st">"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>Training: 992 days (2000-2018)</code></pre>
+</div>
+<details class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb20"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">"Test:"</span>, <span class="fu">nrow</span>(test_ts), <span class="st">"days (2019)</span><span class="sc">\n</span><span class="st">"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>Test: 53 days (2019)</code></pre>
+</div>
+</div>
+</section>
+<section id="forecasting-methods-week-2-3" class="level1">
+<h1>Forecasting Methods (Week 2-3)</h1>
+<section id="method-1-seasonal-naive-snaive" class="level2">
+<h2 class="anchored" data-anchor-id="method-1-seasonal-naive-snaive">Method 1: Seasonal Naive (SNAIVE)</h2>
+<p><strong>How it works:</strong> Uses last year’s same-day value as the forecast. Simple baseline that assumes “this year will be like last year.”</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb22"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a>snaive_fit <span class="ot">&lt;-</span> train_ts <span class="sc">%&gt;%</span> <span class="fu">model</span>(<span class="at">SNAIVE =</span> <span class="fu">SNAIVE</span>(Weekly_Total_GHI <span class="sc">~</span> <span class="fu">lag</span>(<span class="st">"year"</span>)))</span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>snaive_fc <span class="ot">&lt;-</span> snaive_fit <span class="sc">%&gt;%</span> <span class="fu">forecast</span>(<span class="at">h =</span> <span class="fu">nrow</span>(test_ts))</span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a>snaive_acc <span class="ot">&lt;-</span> <span class="fu">accuracy</span>(snaive_fc, test_ts)</span>
+<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a>snaive_fc <span class="sc">%&gt;%</span></span>
+<span id="cb22-6"><a href="#cb22-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">autoplot</span>(houston_ts <span class="sc">%&gt;%</span> <span class="fu">filter</span>(<span class="fu">year</span>(Week) <span class="sc">&gt;=</span> <span class="dv">2017</span>), <span class="at">level =</span> <span class="fu">c</span>(<span class="dv">80</span>, <span class="dv">95</span>)) <span class="sc">+</span></span>
+<span id="cb22-7"><a href="#cb22-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Method 1: Seasonal Naive (SNAIVE)"</span>,</span>
+<span id="cb22-8"><a href="#cb22-8" aria-hidden="true" tabindex="-1"></a>       <span class="at">subtitle =</span> <span class="fu">paste</span>(<span class="st">"RMSE:"</span>, <span class="fu">round</span>(snaive_acc<span class="sc">$</span>RMSE, <span class="dv">0</span>), <span class="st">"| MAE:"</span>, <span class="fu">round</span>(snaive_acc<span class="sc">$</span>MAE, <span class="dv">0</span>), <span class="st">"Wh/m2"</span>),</span>
+<span id="cb22-9"><a href="#cb22-9" aria-hidden="true" tabindex="-1"></a>       <span class="at">y =</span> <span class="st">"Weekly Total GHI (Wh/m2)"</span>) <span class="sc">+</span></span>
+<span id="cb22-10"><a href="#cb22-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">14</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="Solar_Data_Analysis_Weekly_files/figure-html/unnamed-chunk-10-1.png" class="img-fluid figure-img" width="960"></p>
+</figure>
+</div>
+</div>
+</div>
+<p><strong>Interpretation:</strong> SNAIVE provides a reasonable baseline because solar patterns are fairly consistent year-to-year. However, it cannot adapt to weather differences between years.</p>
+</section>
+<section id="method-2-ets-exponential-smoothing" class="level2">
+<h2 class="anchored" data-anchor-id="method-2-ets-exponential-smoothing">Method 2: ETS (Exponential Smoothing)</h2>
+<p><strong>How it works:</strong> Automatically selects the best exponential smoothing model based on Error, Trend, and Seasonality components.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb23"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>ets_fit <span class="ot">&lt;-</span> train_ts <span class="sc">%&gt;%</span> <span class="fu">model</span>(<span class="at">ETS =</span> <span class="fu">ETS</span>(Weekly_Total_GHI))</span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a><span class="fu">report</span>(ets_fit)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>Series: Weekly_Total_GHI 
+Model: ETS(A,Ad,N) 
+  Smoothing parameters:
+    alpha = 0.318013 
+    beta  = 0.08868555 
+    phi   = 0.868602 
+
+  Initial states:
+     l[0]     b[0]
+ 12540.57 2239.258
+
+  sigma^2:  38367423
+
+     AIC     AICc      BIC 
+24174.53 24174.62 24203.93 </code></pre>
+</div>
+</div>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb25"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a>ets_fc <span class="ot">&lt;-</span> ets_fit <span class="sc">%&gt;%</span> <span class="fu">forecast</span>(<span class="at">h =</span> <span class="fu">nrow</span>(test_ts))</span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a>ets_acc <span class="ot">&lt;-</span> <span class="fu">accuracy</span>(ets_fc, test_ts)</span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-4"><a href="#cb25-4" aria-hidden="true" tabindex="-1"></a>ets_fc <span class="sc">%&gt;%</span></span>
+<span id="cb25-5"><a href="#cb25-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">autoplot</span>(houston_ts <span class="sc">%&gt;%</span> <span class="fu">filter</span>(<span class="fu">year</span>(Week) <span class="sc">&gt;=</span> <span class="dv">2017</span>), <span class="at">level =</span> <span class="fu">c</span>(<span class="dv">80</span>, <span class="dv">95</span>)) <span class="sc">+</span></span>
+<span id="cb25-6"><a href="#cb25-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Method 2: ETS (Exponential Smoothing)"</span>,</span>
+<span id="cb25-7"><a href="#cb25-7" aria-hidden="true" tabindex="-1"></a>       <span class="at">subtitle =</span> <span class="fu">paste</span>(<span class="st">"RMSE:"</span>, <span class="fu">round</span>(ets_acc<span class="sc">$</span>RMSE, <span class="dv">0</span>), <span class="st">"| MAE:"</span>, <span class="fu">round</span>(ets_acc<span class="sc">$</span>MAE, <span class="dv">0</span>), <span class="st">"Wh/m2"</span>),</span>
+<span id="cb25-8"><a href="#cb25-8" aria-hidden="true" tabindex="-1"></a>       <span class="at">y =</span> <span class="st">"Daily Total GHI (Wh/m2)"</span>) <span class="sc">+</span></span>
+<span id="cb25-9"><a href="#cb25-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">14</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="Solar_Data_Analysis_Weekly_files/figure-html/unnamed-chunk-12-1.png" class="img-fluid figure-img" width="960"></p>
+</figure>
+</div>
+</div>
+</div>
+<p><strong>Interpretation:</strong> ETS fails to capture the pattern because it cannot handle a seasonal period of 52 weeks (standard ETS implementations often limit seasonality to periods ≤ 24). Consequently, the model ignores the yearly cycle entirely and reverts to a flat mean forecast with a massive prediction interval, resulting in the highest error among all methods (RMSE: 20,777).</p>
+</section>
+<section id="method-3-arima" class="level2">
+<h2 class="anchored" data-anchor-id="method-3-arima">Method 3: ARIMA</h2>
+<p><strong>How it works:</strong> Auto-Regressive Integrated Moving Average models the data based on its own past values and past forecast errors.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb26"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a>arima_fit <span class="ot">&lt;-</span> train_ts <span class="sc">%&gt;%</span> <span class="fu">model</span>(<span class="at">ARIMA =</span> <span class="fu">ARIMA</span>(Weekly_Total_GHI))</span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a><span class="fu">report</span>(arima_fit)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>Series: Weekly_Total_GHI 
+Model: ARIMA(2,0,1)(1,1,0)[52] 
+
+Coefficients:
+         ar1      ar2      ma1     sar1
+      0.9318  -0.0582  -0.7760  -0.4979
+s.e.  0.1019   0.0455   0.0957   0.0289
+
+sigma^2 estimated as 4.2e+07:  log likelihood=-9589.29
+AIC=19188.58   AICc=19188.64   BIC=19212.81</code></pre>
+</div>
+</div>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb28"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a>arima_fc <span class="ot">&lt;-</span> arima_fit <span class="sc">%&gt;%</span> <span class="fu">forecast</span>(<span class="at">h =</span> <span class="fu">nrow</span>(test_ts))</span>
+<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a>arima_acc <span class="ot">&lt;-</span> <span class="fu">accuracy</span>(arima_fc, test_ts)</span>
+<span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb28-4"><a href="#cb28-4" aria-hidden="true" tabindex="-1"></a>arima_fc <span class="sc">%&gt;%</span></span>
+<span id="cb28-5"><a href="#cb28-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">autoplot</span>(houston_ts <span class="sc">%&gt;%</span> <span class="fu">filter</span>(<span class="fu">year</span>(Week) <span class="sc">&gt;=</span> <span class="dv">2017</span>), <span class="at">level =</span> <span class="fu">c</span>(<span class="dv">80</span>, <span class="dv">95</span>)) <span class="sc">+</span></span>
+<span id="cb28-6"><a href="#cb28-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Method 3: ARIMA"</span>,</span>
+<span id="cb28-7"><a href="#cb28-7" aria-hidden="true" tabindex="-1"></a>       <span class="at">subtitle =</span> <span class="fu">paste</span>(<span class="st">"RMSE:"</span>, <span class="fu">round</span>(arima_acc<span class="sc">$</span>RMSE, <span class="dv">0</span>), <span class="st">"| MAE:"</span>, <span class="fu">round</span>(arima_acc<span class="sc">$</span>MAE, <span class="dv">0</span>), <span class="st">"Wh/m2"</span>),</span>
+<span id="cb28-8"><a href="#cb28-8" aria-hidden="true" tabindex="-1"></a>       <span class="at">y =</span> <span class="st">"Daily Total GHI (Wh/m2)"</span>) <span class="sc">+</span></span>
+<span id="cb28-9"><a href="#cb28-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">14</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="Solar_Data_Analysis_Weekly_files/figure-html/unnamed-chunk-14-1.png" class="img-fluid figure-img" width="960"></p>
+</figure>
+</div>
+</div>
+</div>
+<p><strong>Interpretation:</strong> unlike the daily version which failed, the Weekly ARIMA successfully captured the long-term seasonality. The <code>[52]</code> in the model output <code>ARIMA(2,0,1)(1,1,0)[52]</code> confirms that the model identified the 52-week yearly cycle. The forecast clearly follows the summer peaks and winter troughs, making ARIMA a strong performer (RMSE: 7,313) that is nearly as accurate as our best model.</p>
+</section>
+<section id="method-4-tslm-time-series-linear-model" class="level2">
+<h2 class="anchored" data-anchor-id="method-4-tslm-time-series-linear-model">Method 4: TSLM (Time Series Linear Model)</h2>
+<p><strong>How it works:</strong> Uses regression with time-based predictors (month, trend). Directly models the monthly seasonality we observed in the boxplots.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb29"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a>train_tslm <span class="ot">&lt;-</span> train_ts <span class="sc">%&gt;%</span> <span class="fu">mutate</span>(<span class="at">month =</span> <span class="fu">month</span>(Week, <span class="at">label =</span> <span class="cn">TRUE</span>))</span>
+<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a>test_tslm <span class="ot">&lt;-</span> test_ts <span class="sc">%&gt;%</span> <span class="fu">mutate</span>(<span class="at">month =</span> <span class="fu">month</span>(Week, <span class="at">label =</span> <span class="cn">TRUE</span>))</span>
+<span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-4"><a href="#cb29-4" aria-hidden="true" tabindex="-1"></a>tslm_fit <span class="ot">&lt;-</span> train_tslm <span class="sc">%&gt;%</span> <span class="fu">model</span>(<span class="at">TSLM =</span> <span class="fu">TSLM</span>(Weekly_Total_GHI <span class="sc">~</span> month <span class="sc">+</span> <span class="fu">trend</span>()))</span>
+<span id="cb29-5"><a href="#cb29-5" aria-hidden="true" tabindex="-1"></a><span class="fu">report</span>(tslm_fit)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>Series: Weekly_Total_GHI 
+Model: TSLM 
+
+Residuals:
+     Min       1Q   Median       3Q      Max 
+-18883.8  -3361.3    496.6   4090.3  13337.9 
+
+Coefficients:
+              Estimate Std. Error t value Pr(&gt;|t|)    
+(Intercept)  3.437e+04  3.542e+02  97.024  &lt; 2e-16 ***
+month.L     -4.288e+03  6.134e+02  -6.991 5.04e-12 ***
+month.Q     -3.313e+04  6.095e+02 -54.349  &lt; 2e-16 ***
+month.C      1.780e+03  6.085e+02   2.925  0.00353 ** 
+month^4      5.564e+03  6.113e+02   9.102  &lt; 2e-16 ***
+month^5     -1.121e+03  6.173e+02  -1.816  0.06974 .  
+month^6      1.229e+03  6.197e+02   1.983  0.04767 *  
+month^7      5.366e+02  6.140e+02   0.874  0.38236    
+month^8     -8.647e+01  6.114e+02  -0.141  0.88756    
+month^9      8.398e+01  6.129e+02   0.137  0.89105    
+month^10     5.656e+02  6.120e+02   0.924  0.35557    
+month^11    -1.455e+02  6.112e+02  -0.238  0.81194    
+trend()     -8.427e-01  6.182e-01  -1.363  0.17312    
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+Residual standard error: 5569 on 979 degrees of freedom
+Multiple R-squared: 0.7595, Adjusted R-squared: 0.7566
+F-statistic: 257.7 on 12 and 979 DF, p-value: &lt; 2.22e-16</code></pre>
+</div>
+</div>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb31"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a>tslm_fc <span class="ot">&lt;-</span> tslm_fit <span class="sc">%&gt;%</span> <span class="fu">forecast</span>(<span class="at">new_data =</span> test_tslm)</span>
+<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a>tslm_acc <span class="ot">&lt;-</span> <span class="fu">accuracy</span>(tslm_fc, test_ts)</span>
+<span id="cb31-3"><a href="#cb31-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb31-4"><a href="#cb31-4" aria-hidden="true" tabindex="-1"></a>tslm_fc <span class="sc">%&gt;%</span></span>
+<span id="cb31-5"><a href="#cb31-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">autoplot</span>(houston_ts <span class="sc">%&gt;%</span> <span class="fu">filter</span>(<span class="fu">year</span>(Week) <span class="sc">&gt;=</span> <span class="dv">2017</span>), <span class="at">level =</span> <span class="fu">c</span>(<span class="dv">80</span>, <span class="dv">95</span>)) <span class="sc">+</span></span>
+<span id="cb31-6"><a href="#cb31-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Method 4: TSLM (Time Series Linear Model)"</span>,</span>
+<span id="cb31-7"><a href="#cb31-7" aria-hidden="true" tabindex="-1"></a>       <span class="at">subtitle =</span> <span class="fu">paste</span>(<span class="st">"RMSE:"</span>, <span class="fu">round</span>(tslm_acc<span class="sc">$</span>RMSE, <span class="dv">0</span>), <span class="st">"| MAE:"</span>, <span class="fu">round</span>(tslm_acc<span class="sc">$</span>MAE, <span class="dv">0</span>), <span class="st">"Wh/m2"</span>),</span>
+<span id="cb31-8"><a href="#cb31-8" aria-hidden="true" tabindex="-1"></a>       <span class="at">y =</span> <span class="st">"Daily Total GHI (Wh/m2)"</span>) <span class="sc">+</span></span>
+<span id="cb31-9"><a href="#cb31-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">14</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="Solar_Data_Analysis_Weekly_files/figure-html/unnamed-chunk-16-1.png" class="img-fluid figure-img" width="960"></p>
+</figure>
+</div>
+</div>
+</div>
+<p><strong>Interpretation:</strong> TSLM works exceptionally well for this data (RMSE: 6,662). By using monthly predictors, it creates a “perfect” seasonal wave that matches the natural solar cycle. The coefficients tell us exactly how much energy each month contributes relative to January, and the smooth forecast curve effectively ignores the week-to-week noise that confused other models.</p>
+</section>
+</section>
+<section id="model-comparison-week-2" class="level1">
+<h1>Model Comparison (Week 2)</h1>
+<section id="accuracy-metrics" class="level2">
+<h2 class="anchored" data-anchor-id="accuracy-metrics">Accuracy Metrics</h2>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb32"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a>all_accuracy <span class="ot">&lt;-</span> <span class="fu">bind_rows</span>(</span>
+<span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a>  snaive_acc <span class="sc">%&gt;%</span> <span class="fu">mutate</span>(<span class="at">Model =</span> <span class="st">"SNAIVE"</span>),</span>
+<span id="cb32-3"><a href="#cb32-3" aria-hidden="true" tabindex="-1"></a>  ets_acc <span class="sc">%&gt;%</span> <span class="fu">mutate</span>(<span class="at">Model =</span> <span class="st">"ETS"</span>),</span>
+<span id="cb32-4"><a href="#cb32-4" aria-hidden="true" tabindex="-1"></a>  arima_acc <span class="sc">%&gt;%</span> <span class="fu">mutate</span>(<span class="at">Model =</span> <span class="st">"ARIMA"</span>),</span>
+<span id="cb32-5"><a href="#cb32-5" aria-hidden="true" tabindex="-1"></a>  tslm_acc <span class="sc">%&gt;%</span> <span class="fu">mutate</span>(<span class="at">Model =</span> <span class="st">"TSLM"</span>)</span>
+<span id="cb32-6"><a href="#cb32-6" aria-hidden="true" tabindex="-1"></a>) <span class="sc">%&gt;%</span></span>
+<span id="cb32-7"><a href="#cb32-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(Model, RMSE, MAE, MAPE) <span class="sc">%&gt;%</span></span>
+<span id="cb32-8"><a href="#cb32-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(RMSE)</span>
+<span id="cb32-9"><a href="#cb32-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb32-10"><a href="#cb32-10" aria-hidden="true" tabindex="-1"></a><span class="fu">kable</span>(all_accuracy, <span class="at">digits =</span> <span class="dv">2</span>, <span class="at">caption =</span> <span class="st">"Forecast Accuracy Metrics (lower = better)"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<caption>Forecast Accuracy Metrics (lower = better)</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Model</th>
+<th style="text-align: right;">RMSE</th>
+<th style="text-align: right;">MAE</th>
+<th style="text-align: right;">MAPE</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">TSLM</td>
+<td style="text-align: right;">6662.17</td>
+<td style="text-align: right;">4705.93</td>
+<td style="text-align: right;">21.98</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">ARIMA</td>
+<td style="text-align: right;">7312.53</td>
+<td style="text-align: right;">5362.86</td>
+<td style="text-align: right;">23.49</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">SNAIVE</td>
+<td style="text-align: right;">8913.92</td>
+<td style="text-align: right;">6782.67</td>
+<td style="text-align: right;">26.40</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">ETS</td>
+<td style="text-align: right;">20777.02</td>
+<td style="text-align: right;">17509.29</td>
+<td style="text-align: right;">50.18</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p><strong>Metrics Explained:</strong></p>
+<ul>
+<li><strong>RMSE (Root Mean Square Error):</strong> Penalizes large errors more heavily. Lower is better.</li>
+<li><strong>MAE (Mean Absolute Error):</strong> Average absolute difference between forecast and actual. Lower is better.</li>
+<li><strong>MAPE (Mean Absolute Percentage Error):</strong> Error as a percentage. Lower is better.</li>
+</ul>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb33"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a>all_accuracy <span class="sc">%&gt;%</span></span>
+<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pivot_longer</span>(<span class="at">cols =</span> <span class="fu">c</span>(RMSE, MAE), <span class="at">names_to =</span> <span class="st">"Metric"</span>, <span class="at">values_to =</span> <span class="st">"Value"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb33-3"><a href="#cb33-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">x =</span> <span class="fu">reorder</span>(Model, <span class="sc">-</span>Value), <span class="at">y =</span> Value, <span class="at">fill =</span> Model)) <span class="sc">+</span></span>
+<span id="cb33-4"><a href="#cb33-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_col</span>(<span class="at">show.legend =</span> <span class="cn">FALSE</span>) <span class="sc">+</span></span>
+<span id="cb33-5"><a href="#cb33-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">facet_wrap</span>(<span class="sc">~</span>Metric, <span class="at">scales =</span> <span class="st">"free_x"</span>) <span class="sc">+</span></span>
+<span id="cb33-6"><a href="#cb33-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">coord_flip</span>() <span class="sc">+</span></span>
+<span id="cb33-7"><a href="#cb33-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Model Comparison"</span>, <span class="at">x =</span> <span class="st">""</span>, <span class="at">y =</span> <span class="st">"Error (Wh/m2)"</span>) <span class="sc">+</span></span>
+<span id="cb33-8"><a href="#cb33-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">14</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="Solar_Data_Analysis_Weekly_files/figure-html/unnamed-chunk-18-1.png" class="img-fluid figure-img" width="960"></p>
+</figure>
+</div>
+</div>
+</div>
+<p><strong>Interpretation:</strong> The model with the lowest RMSE and MAE is the best performer for this dataset.</p>
+</section>
+</section>
+<section id="cross-validation-week-4" class="level1">
+<h1>Cross-Validation (Week 4)</h1>
+<p>Time series cross-validation uses a rolling origin to test model performance across multiple time periods. We use ETS for cross-validation since it doesn’t require external predictors.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb34"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Create time series CV with ~2-year initial training (104 weeks)</span></span>
+<span id="cb34-2"><a href="#cb34-2" aria-hidden="true" tabindex="-1"></a><span class="co"># Step size of ~90 days (13 weeks)</span></span>
+<span id="cb34-3"><a href="#cb34-3" aria-hidden="true" tabindex="-1"></a>houston_cv <span class="ot">&lt;-</span> houston_ts <span class="sc">%&gt;%</span></span>
+<span id="cb34-4"><a href="#cb34-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="fu">year</span>(Week) <span class="sc">&gt;=</span> <span class="dv">2010</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb34-5"><a href="#cb34-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">stretch_tsibble</span>(<span class="at">.init =</span> <span class="dv">104</span>, <span class="at">.step =</span> <span class="dv">13</span>) </span>
+<span id="cb34-6"><a href="#cb34-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb34-7"><a href="#cb34-7" aria-hidden="true" tabindex="-1"></a><span class="co"># Fit ETS on each fold</span></span>
+<span id="cb34-8"><a href="#cb34-8" aria-hidden="true" tabindex="-1"></a>cv_fits <span class="ot">&lt;-</span> houston_cv <span class="sc">%&gt;%</span></span>
+<span id="cb34-9"><a href="#cb34-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">model</span>(<span class="at">ETS =</span> <span class="fu">ETS</span>(Weekly_Total_GHI))</span>
+<span id="cb34-10"><a href="#cb34-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb34-11"><a href="#cb34-11" aria-hidden="true" tabindex="-1"></a><span class="co"># Generate 13-week (approx 90-day) forecasts for each fold</span></span>
+<span id="cb34-12"><a href="#cb34-12" aria-hidden="true" tabindex="-1"></a><span class="co"># Note: h=13 because the data is weekly!</span></span>
+<span id="cb34-13"><a href="#cb34-13" aria-hidden="true" tabindex="-1"></a>cv_fc <span class="ot">&lt;-</span> cv_fits <span class="sc">%&gt;%</span> <span class="fu">forecast</span>(<span class="at">h =</span> <span class="dv">13</span>)</span>
+<span id="cb34-14"><a href="#cb34-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb34-15"><a href="#cb34-15" aria-hidden="true" tabindex="-1"></a><span class="co"># Calculate accuracy across all folds</span></span>
+<span id="cb34-16"><a href="#cb34-16" aria-hidden="true" tabindex="-1"></a>cv_accuracy <span class="ot">&lt;-</span> cv_fc <span class="sc">%&gt;%</span> <span class="fu">accuracy</span>(houston_ts)</span>
+<span id="cb34-17"><a href="#cb34-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb34-18"><a href="#cb34-18" aria-hidden="true" tabindex="-1"></a><span class="fu">kable</span>(cv_accuracy <span class="sc">%&gt;%</span> <span class="fu">select</span>(<span class="at">Model =</span> .model, RMSE, MAE, MAPE), <span class="at">digits =</span> <span class="dv">2</span>,</span>
+<span id="cb34-19"><a href="#cb34-19" aria-hidden="true" tabindex="-1"></a>      <span class="at">caption =</span> <span class="st">"Cross-Validation Accuracy: ETS (13-week/90-day rolling windows)"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<caption>Cross-Validation Accuracy: ETS (13-week/90-day rolling windows)</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Model</th>
+<th style="text-align: right;">RMSE</th>
+<th style="text-align: right;">MAE</th>
+<th style="text-align: right;">MAPE</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">ETS</td>
+<td style="text-align: right;">10334.5</td>
+<td style="text-align: right;">8153.52</td>
+<td style="text-align: right;">28.93</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p><strong>Interpretation:</strong> Cross-validation tests the model on multiple time periods (not just one train-test split). The RMSE from CV is typically higher than a single test because it averages performance across many different forecast origins.</p>
+<p><strong>Note:</strong> TSLM with monthly predictors cannot easily be used with <code>stretch_tsibble</code> because it requires the <code>month</code> variable in future data. However, our single train/test split (2000-2018 train, 2019 test) already demonstrated TSLM’s superior performance.</p>
+</section>
+<section id="model-ensemble-week-4" class="level1">
+<h1>Model Ensemble (Week 4)</h1>
+<p>Combining forecasts from multiple models can improve accuracy and robustness.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb35"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Fit all models on training data</span></span>
+<span id="cb35-2"><a href="#cb35-2" aria-hidden="true" tabindex="-1"></a>ensemble_fit <span class="ot">&lt;-</span> train_ts <span class="sc">%&gt;%</span></span>
+<span id="cb35-3"><a href="#cb35-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">month =</span> <span class="fu">month</span>(Week, <span class="at">label =</span> <span class="cn">TRUE</span>)) <span class="sc">%&gt;%</span></span>
+<span id="cb35-4"><a href="#cb35-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">model</span>(</span>
+<span id="cb35-5"><a href="#cb35-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">SNAIVE =</span> <span class="fu">SNAIVE</span>(Weekly_Total_GHI <span class="sc">~</span> <span class="fu">lag</span>(<span class="st">"year"</span>)),</span>
+<span id="cb35-6"><a href="#cb35-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">TSLM =</span> <span class="fu">TSLM</span>(Weekly_Total_GHI <span class="sc">~</span> month <span class="sc">+</span> <span class="fu">trend</span>())</span>
+<span id="cb35-7"><a href="#cb35-7" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">%&gt;%</span></span>
+<span id="cb35-8"><a href="#cb35-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">Ensemble =</span> (SNAIVE <span class="sc">+</span> TSLM) <span class="sc">/</span> <span class="dv">2</span>)</span>
+<span id="cb35-9"><a href="#cb35-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb35-10"><a href="#cb35-10" aria-hidden="true" tabindex="-1"></a><span class="co"># Forecast with ensemble</span></span>
+<span id="cb35-11"><a href="#cb35-11" aria-hidden="true" tabindex="-1"></a>ensemble_fc <span class="ot">&lt;-</span> ensemble_fit <span class="sc">%&gt;%</span></span>
+<span id="cb35-12"><a href="#cb35-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">forecast</span>(<span class="at">new_data =</span> test_ts <span class="sc">%&gt;%</span> <span class="fu">mutate</span>(<span class="at">month =</span> <span class="fu">month</span>(Week, <span class="at">label =</span> <span class="cn">TRUE</span>)))</span>
+<span id="cb35-13"><a href="#cb35-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb35-14"><a href="#cb35-14" aria-hidden="true" tabindex="-1"></a><span class="co"># Get ensemble accuracy</span></span>
+<span id="cb35-15"><a href="#cb35-15" aria-hidden="true" tabindex="-1"></a>ensemble_acc <span class="ot">&lt;-</span> ensemble_fc <span class="sc">%&gt;%</span></span>
+<span id="cb35-16"><a href="#cb35-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(.model <span class="sc">==</span> <span class="st">"Ensemble"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb35-17"><a href="#cb35-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">accuracy</span>(test_ts)</span>
+<span id="cb35-18"><a href="#cb35-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb35-19"><a href="#cb35-19" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">"Ensemble RMSE:"</span>, <span class="fu">round</span>(ensemble_acc<span class="sc">$</span>RMSE, <span class="dv">0</span>), <span class="st">"Wh/m2</span><span class="sc">\n</span><span class="st">"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>Ensemble RMSE: 7099 Wh/m2</code></pre>
+</div>
+<details class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb37"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cat</span>(<span class="st">"Ensemble MAE:"</span>, <span class="fu">round</span>(ensemble_acc<span class="sc">$</span>MAE, <span class="dv">0</span>), <span class="st">"Wh/m2</span><span class="sc">\n</span><span class="st">"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>Ensemble MAE: 5149 Wh/m2</code></pre>
+</div>
+</div>
+<p><strong>Interpretation:</strong> The ensemble averages the forecasts from SNAIVE and TSLM. This often produces more stable predictions because errors from different models may cancel out.</p>
+</section>
+<section id="residual-analysis" class="level1">
+<h1>Residual Analysis</h1>
+<p>Good residuals should be: (1) uncorrelated, (2) zero mean, (3) constant variance, (4) normally distributed.</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb39"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a>tslm_fit <span class="sc">%&gt;%</span> <span class="fu">gg_tsresiduals</span>() <span class="sc">+</span> <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"TSLM Residual Diagnostics"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="Solar_Data_Analysis_Weekly_files/figure-html/unnamed-chunk-21-1.png" class="img-fluid figure-img" width="960"></p>
+</figure>
+</div>
+</div>
+</div>
+<p><strong>Interpretation:</strong></p>
+<ul>
+<li><strong>Top panel (Residuals over time):</strong> The residuals show a consistent random scatter around zero with relatively constant variance. This confirms that the model successfully captured the deterministic seasonal pattern and trend.</li>
+<li><strong>Bottom left (ACF):</strong> We see significant spikes outside the blue dashed lines (especially at Lag 1). This indicates remaining autocorrelation. This is expected: TSLM models the <em>calendar month</em> but ignores <em>weather persistence</em> (the fact that if it is sunny this week, it is likely to be sunny next week).</li>
+<li><strong>Bottom right (Histogram):</strong> The residuals form a bell-shaped curve centered at zero. This approximate normality validates our use of prediction intervals (the shaded regions in our forecast plots).</li>
+</ul>
+</section>
+<section id="the-aha-moment" class="level1">
+<h1>The Aha Moment</h1>
+<p>Aggregating the data from daily to <strong>weekly</strong> resolved the “noise” issue, but it revealed distinct strengths and weaknesses in our models. Traditional methods behaved differently than expected:</p>
+<ul>
+<li><strong>ETS Failed (Technical Limitation):</strong> The standard ETS model ignored seasonality entirely because it generally does not support seasonal periods longer than 24 (our weekly data has a period of 52). This resulted in a flat forecast with massive error (MAPE ~50%).</li>
+<li><strong>ARIMA Improved:</strong> Unlike the daily model, the Weekly ARIMA successfully identified the yearly cycle, indicated by the <code>[52]</code> in the model specification. It became a strong contender.</li>
+<li><strong>TSLM Reigned Supreme:</strong> Despite ARIMA’s improvement, TSLM still outperformed all other methods by using explicit monthly predictors to smooth out weather volatility.</li>
+</ul>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Metric</th>
+<th>TSLM</th>
+<th>Ensemble</th>
+<th>ARIMA</th>
+<th>SNAIVE</th>
+<th>ETS</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>RMSE</td>
+<td><strong>6,662</strong></td>
+<td>7,099</td>
+<td>7,313</td>
+<td>8,914</td>
+<td>20,777</td>
+</tr>
+<tr class="even">
+<td>MAE</td>
+<td><strong>4,706</strong></td>
+<td>5,149</td>
+<td>5,363</td>
+<td>6,783</td>
+<td>17,509</td>
+</tr>
+<tr class="odd">
+<td>MAPE</td>
+<td><strong>21.98%</strong></td>
+<td>-</td>
+<td>23.49%</td>
+<td>26.40%</td>
+<td>50.18%</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Why TSLM Works:</strong></p>
+<ol type="1">
+<li>[cite_start]<strong>Robustness</strong> - While ARIMA relies on past values (autoregression), TSLM relies on the fixed calendar month[cite: 36]. This makes it less sensitive to “abnormal” weather weeks in the previous year.</li>
+<li><strong>Interpretable</strong> - We can clearly quantify that summer weeks generate ~2.5x more energy than winter weeks.</li>
+<li><strong>Lowest Error</strong> - TSLM reduced the Mean Absolute Percentage Error (MAPE) to ~22%, which is excellent for weather-dependent forecasting.</li>
+</ol>
+</section>
+<section id="the-solution" class="level1">
+<h1>The Solution</h1>
+<p>Use <strong>TSLM</strong> with weekly aggregation for solar forecasting in Houston:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Metric</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Data Range</td>
+<td>20 years (2000-2019)</td>
+</tr>
+<tr class="even">
+<td>Total Weeks</td>
+<td>1,045</td>
+</tr>
+<tr class="odd">
+<td>Aggregation</td>
+<td>Weekly Total = sum(GHI) x 0.5 hrs</td>
+</tr>
+<tr class="even">
+<td>Summer Avg</td>
+<td>~46,200 Wh/m2/week</td>
+</tr>
+<tr class="odd">
+<td>Winter Avg</td>
+<td>~18,550 Wh/m2/week</td>
+</tr>
+<tr class="even">
+<td>Seasonal Ratio</td>
+<td>2.5x more in summer</td>
+</tr>
+<tr class="odd">
+<td>Annual Avg</td>
+<td>~1,770 kWh/m2/year</td>
+</tr>
+</tbody>
+</table>
+<section id="methods-covered-ads-506-syllabus" class="level2">
+<h2 class="anchored" data-anchor-id="methods-covered-ads-506-syllabus">Methods Covered (ADS 506 Syllabus)</h2>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 26%">
+<col style="width: 8%">
+<col style="width: 18%">
+<col style="width: 47%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Method</th>
+<th>Week</th>
+<th>Performance</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>STL Decomposition</td>
+<td>1</td>
+<td>EDA</td>
+<td>Reveals trend, season, remainder</td>
+</tr>
+<tr class="even">
+<td>Moving Average</td>
+<td>2</td>
+<td>Smoothing</td>
+<td>Highlights underlying patterns</td>
+</tr>
+<tr class="odd">
+<td>SNAIVE</td>
+<td>2</td>
+<td>Baseline</td>
+<td>Decent benchmark for seasonal data</td>
+</tr>
+<tr class="even">
+<td>ETS</td>
+<td>2</td>
+<td><strong>Poor</strong></td>
+<td><strong>Failed:</strong> Cannot handle period=52 (&gt;24)</td>
+</tr>
+<tr class="odd">
+<td>TSLM</td>
+<td>2</td>
+<td><strong>Best</strong></td>
+<td>Explicit seasonal predictors work best</td>
+</tr>
+<tr class="even">
+<td>ARIMA</td>
+<td>3</td>
+<td><strong>Good</strong></td>
+<td>Successfully captured annual [52] cycle</td>
+</tr>
+<tr class="odd">
+<td>Cross-Validation</td>
+<td>4</td>
+<td>Evaluation</td>
+<td>Tests robustness (MAPE ~22%)</td>
+</tr>
+<tr class="even">
+<td>Ensemble</td>
+<td>4</td>
+<td>Good</td>
+<td>Combines multiple models</td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+<section id="next-steps" class="level1">
+<h1>Next Steps</h1>
+<section id="year-future-forecast-2026-2046" class="level2">
+<h2 class="anchored" data-anchor-id="year-future-forecast-2026-2046">20-Year Future Forecast (2026-2046)</h2>
+<p>Using the models fitted on training data (2000-2018), we forecast the 20-year warranty period for a hypothetical solar panel installation starting in 2026.</p>
+<section id="winner-model-tslm-forecast-2020-2040" class="level3">
+<h3 class="anchored" data-anchor-id="winner-model-tslm-forecast-2020-2040">Winner Model: TSLM Forecast (2020-2040)</h3>
+<p>We validated all 4 models on 2019 data. TSLM won with the lowest RMSE (1,703 Wh/m2). Now we use TSLM to forecast the next 21 years (2020-2040).</p>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb40"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Create future dates (Weeks) for 2020-2040</span></span>
+<span id="cb40-2"><a href="#cb40-2" aria-hidden="true" tabindex="-1"></a><span class="co"># We use 'new_data' which automatically detects the weekly structure of houston_ts</span></span>
+<span id="cb40-3"><a href="#cb40-3" aria-hidden="true" tabindex="-1"></a>future_weeks <span class="ot">&lt;-</span> <span class="fu">new_data</span>(houston_ts, <span class="at">n =</span> <span class="dv">21</span> <span class="sc">*</span> <span class="dv">52</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb40-4"><a href="#cb40-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">Month =</span> <span class="fu">month</span>(<span class="fu">as.Date</span>(Week), <span class="at">label =</span> <span class="cn">TRUE</span>))</span>
+<span id="cb40-5"><a href="#cb40-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb40-6"><a href="#cb40-6" aria-hidden="true" tabindex="-1"></a><span class="co"># 2. Fit TSLM on ALL available data (2000-2019) for the best forecast</span></span>
+<span id="cb40-7"><a href="#cb40-7" aria-hidden="true" tabindex="-1"></a>final_model <span class="ot">&lt;-</span> houston_ts <span class="sc">%&gt;%</span></span>
+<span id="cb40-8"><a href="#cb40-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">Month =</span> <span class="fu">month</span>(<span class="fu">as.Date</span>(Week), <span class="at">label =</span> <span class="cn">TRUE</span>)) <span class="sc">%&gt;%</span></span>
+<span id="cb40-9"><a href="#cb40-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">model</span>(<span class="at">TSLM =</span> <span class="fu">TSLM</span>(Weekly_Total_GHI <span class="sc">~</span> Month <span class="sc">+</span> <span class="fu">trend</span>()))</span>
+<span id="cb40-10"><a href="#cb40-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb40-11"><a href="#cb40-11" aria-hidden="true" tabindex="-1"></a><span class="co"># 3. Generate 21-year forecast</span></span>
+<span id="cb40-12"><a href="#cb40-12" aria-hidden="true" tabindex="-1"></a>tslm_future <span class="ot">&lt;-</span> final_model <span class="sc">%&gt;%</span> <span class="fu">forecast</span>(<span class="at">new_data =</span> future_weeks)</span>
+<span id="cb40-13"><a href="#cb40-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb40-14"><a href="#cb40-14" aria-hidden="true" tabindex="-1"></a><span class="co"># 4. Plot TSLM with prediction interval</span></span>
+<span id="cb40-15"><a href="#cb40-15" aria-hidden="true" tabindex="-1"></a>tslm_future <span class="sc">%&gt;%</span></span>
+<span id="cb40-16"><a href="#cb40-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">autoplot</span>(<span class="at">level =</span> <span class="dv">80</span>, <span class="at">color =</span> <span class="st">"coral"</span>) <span class="sc">+</span></span>
+<span id="cb40-17"><a href="#cb40-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"TSLM: 21-Year Solar Energy Forecast for Houston (2020-2040)"</span>,</span>
+<span id="cb40-18"><a href="#cb40-18" aria-hidden="true" tabindex="-1"></a>       <span class="co"># Note: Updated RMSE to 6662 (from your previous Weekly results)</span></span>
+<span id="cb40-19"><a href="#cb40-19" aria-hidden="true" tabindex="-1"></a>       <span class="at">subtitle =</span> <span class="st">"Best model (validated on 2019: RMSE = 6,662 Wh/m2) | 80% prediction interval"</span>,</span>
+<span id="cb40-20"><a href="#cb40-20" aria-hidden="true" tabindex="-1"></a>       <span class="at">x =</span> <span class="st">"Year"</span>, </span>
+<span id="cb40-21"><a href="#cb40-21" aria-hidden="true" tabindex="-1"></a>       <span class="at">y =</span> <span class="st">"Weekly Total GHI (Wh/m2)"</span>) <span class="sc">+</span></span>
+<span id="cb40-22"><a href="#cb40-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">14</span>) <span class="sc">+</span></span>
+<span id="cb40-23"><a href="#cb40-23" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme</span>(<span class="at">legend.position =</span> <span class="st">"none"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="Solar_Data_Analysis_Weekly_files/figure-html/unnamed-chunk-22-1.png" class="img-fluid figure-img" width="1152"></p>
+</figure>
+</div>
+</div>
+</div>
+<p><strong>Interpretation:</strong> TSLM provides a reliable 21-year forecast with clear seasonal patterns. Summer peaks (~46,200 Wh/m²/week) and winter troughs (~18,500 Wh/m²/week) repeat each year. The shaded prediction interval accounts for weekly weather uncertainty, showing the range where we expect actual production to fall.</p>
+</section>
+</section>
+<section id="annual-energy-production-forecast-2020-2040" class="level2">
+<h2 class="anchored" data-anchor-id="annual-energy-production-forecast-2020-2040">Annual Energy Production Forecast (2020-2040)</h2>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb41"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Summarize TSLM forecast by year</span></span>
+<span id="cb41-2"><a href="#cb41-2" aria-hidden="true" tabindex="-1"></a>annual_forecast <span class="ot">&lt;-</span> tslm_future <span class="sc">%&gt;%</span></span>
+<span id="cb41-3"><a href="#cb41-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">as_tibble</span>() <span class="sc">%&gt;%</span></span>
+<span id="cb41-4"><a href="#cb41-4" aria-hidden="true" tabindex="-1"></a>  <span class="co"># --- THE FIX IS HERE ---</span></span>
+<span id="cb41-5"><a href="#cb41-5" aria-hidden="true" tabindex="-1"></a>  <span class="co"># We must convert 'Week' to 'Date' so the month() function works</span></span>
+<span id="cb41-6"><a href="#cb41-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">Date =</span> <span class="fu">as.Date</span>(Week)) <span class="sc">%&gt;%</span></span>
+<span id="cb41-7"><a href="#cb41-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">Year =</span> <span class="fu">year</span>(Date)) <span class="sc">%&gt;%</span></span>
+<span id="cb41-8"><a href="#cb41-8" aria-hidden="true" tabindex="-1"></a>  <span class="co"># -----------------------</span></span>
+<span id="cb41-9"><a href="#cb41-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(Year) <span class="sc">%&gt;%</span></span>
+<span id="cb41-10"><a href="#cb41-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(</span>
+<span id="cb41-11"><a href="#cb41-11" aria-hidden="true" tabindex="-1"></a>    <span class="st">`</span><span class="at">Annual Total (kWh/m2)</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">round</span>(<span class="fu">sum</span>(.mean) <span class="sc">/</span> <span class="dv">1000</span>, <span class="dv">0</span>),</span>
+<span id="cb41-12"><a href="#cb41-12" aria-hidden="true" tabindex="-1"></a>    </span>
+<span id="cb41-13"><a href="#cb41-13" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Note: We divide by 7 to convert Weekly Total -&gt; Daily Average</span></span>
+<span id="cb41-14"><a href="#cb41-14" aria-hidden="true" tabindex="-1"></a>    <span class="st">`</span><span class="at">Summer Avg (Wh/m2/day)</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">round</span>(<span class="fu">mean</span>(.mean[<span class="fu">month</span>(Date) <span class="sc">%in%</span> <span class="fu">c</span>(<span class="dv">5</span>,<span class="dv">6</span>,<span class="dv">7</span>,<span class="dv">8</span>)]) <span class="sc">/</span> <span class="dv">7</span>, <span class="dv">0</span>),</span>
+<span id="cb41-15"><a href="#cb41-15" aria-hidden="true" tabindex="-1"></a>    <span class="st">`</span><span class="at">Winter Avg (Wh/m2/day)</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">round</span>(<span class="fu">mean</span>(.mean[<span class="fu">month</span>(Date) <span class="sc">%in%</span> <span class="fu">c</span>(<span class="dv">11</span>,<span class="dv">12</span>,<span class="dv">1</span>,<span class="dv">2</span>)]) <span class="sc">/</span> <span class="dv">7</span>, <span class="dv">0</span>),</span>
+<span id="cb41-16"><a href="#cb41-16" aria-hidden="true" tabindex="-1"></a>    </span>
+<span id="cb41-17"><a href="#cb41-17" aria-hidden="true" tabindex="-1"></a>    <span class="st">`</span><span class="at">Summer/Winter Ratio</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">round</span>(<span class="st">`</span><span class="at">Summer Avg (Wh/m2/day)</span><span class="st">`</span> <span class="sc">/</span> <span class="st">`</span><span class="at">Winter Avg (Wh/m2/day)</span><span class="st">`</span>, <span class="dv">1</span>)</span>
+<span id="cb41-18"><a href="#cb41-18" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb41-19"><a href="#cb41-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb41-20"><a href="#cb41-20" aria-hidden="true" tabindex="-1"></a><span class="fu">kable</span>(annual_forecast,</span>
+<span id="cb41-21"><a href="#cb41-21" aria-hidden="true" tabindex="-1"></a>      <span class="at">caption =</span> <span class="st">"Table: Annual Solar Energy Forecast (2020-2040) - TSLM Model"</span>,</span>
+<span id="cb41-22"><a href="#cb41-22" aria-hidden="true" tabindex="-1"></a>      <span class="at">align =</span> <span class="fu">c</span>(<span class="st">"c"</span>, <span class="st">"c"</span>, <span class="st">"c"</span>, <span class="st">"c"</span>, <span class="st">"c"</span>))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<caption>Table: Annual Solar Energy Forecast (2020-2040) - TSLM Model</caption>
+<colgroup>
+<col style="width: 6%">
+<col style="width: 23%">
+<col style="width: 24%">
+<col style="width: 24%">
+<col style="width: 21%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: center;">Year</th>
+<th style="text-align: center;">Annual Total (kWh/m2)</th>
+<th style="text-align: center;">Summer Avg (Wh/m2/day)</th>
+<th style="text-align: center;">Winter Avg (Wh/m2/day)</th>
+<th style="text-align: center;">Summer/Winter Ratio</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: center;">2020</td>
+<td style="text-align: center;">1729</td>
+<td style="text-align: center;">6269</td>
+<td style="text-align: center;">3002</td>
+<td style="text-align: center;">2.1</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">2021</td>
+<td style="text-align: center;">1724</td>
+<td style="text-align: center;">6253</td>
+<td style="text-align: center;">2992</td>
+<td style="text-align: center;">2.1</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">2022</td>
+<td style="text-align: center;">1717</td>
+<td style="text-align: center;">6243</td>
+<td style="text-align: center;">2968</td>
+<td style="text-align: center;">2.1</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">2023</td>
+<td style="text-align: center;">1716</td>
+<td style="text-align: center;">6256</td>
+<td style="text-align: center;">2958</td>
+<td style="text-align: center;">2.1</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">2024</td>
+<td style="text-align: center;">1730</td>
+<td style="text-align: center;">6241</td>
+<td style="text-align: center;">2920</td>
+<td style="text-align: center;">2.1</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">2025</td>
+<td style="text-align: center;">1701</td>
+<td style="text-align: center;">6239</td>
+<td style="text-align: center;">2914</td>
+<td style="text-align: center;">2.1</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">2026</td>
+<td style="text-align: center;">1707</td>
+<td style="text-align: center;">6209</td>
+<td style="text-align: center;">2941</td>
+<td style="text-align: center;">2.1</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">2027</td>
+<td style="text-align: center;">1702</td>
+<td style="text-align: center;">6192</td>
+<td style="text-align: center;">2931</td>
+<td style="text-align: center;">2.1</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">2028</td>
+<td style="text-align: center;">1697</td>
+<td style="text-align: center;">6205</td>
+<td style="text-align: center;">2907</td>
+<td style="text-align: center;">2.1</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">2029</td>
+<td style="text-align: center;">1705</td>
+<td style="text-align: center;">6191</td>
+<td style="text-align: center;">2870</td>
+<td style="text-align: center;">2.2</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">2030</td>
+<td style="text-align: center;">1688</td>
+<td style="text-align: center;">6181</td>
+<td style="text-align: center;">2864</td>
+<td style="text-align: center;">2.2</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">2031</td>
+<td style="text-align: center;">1679</td>
+<td style="text-align: center;">6178</td>
+<td style="text-align: center;">2854</td>
+<td style="text-align: center;">2.2</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">2032</td>
+<td style="text-align: center;">1684</td>
+<td style="text-align: center;">6141</td>
+<td style="text-align: center;">2881</td>
+<td style="text-align: center;">2.1</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">2033</td>
+<td style="text-align: center;">1676</td>
+<td style="text-align: center;">6131</td>
+<td style="text-align: center;">2857</td>
+<td style="text-align: center;">2.1</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">2034</td>
+<td style="text-align: center;">1675</td>
+<td style="text-align: center;">6145</td>
+<td style="text-align: center;">2847</td>
+<td style="text-align: center;">2.2</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">2035</td>
+<td style="text-align: center;">1683</td>
+<td style="text-align: center;">6130</td>
+<td style="text-align: center;">2809</td>
+<td style="text-align: center;">2.2</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">2036</td>
+<td style="text-align: center;">1660</td>
+<td style="text-align: center;">6128</td>
+<td style="text-align: center;">2803</td>
+<td style="text-align: center;">2.2</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">2037</td>
+<td style="text-align: center;">1666</td>
+<td style="text-align: center;">6097</td>
+<td style="text-align: center;">2830</td>
+<td style="text-align: center;">2.2</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">2038</td>
+<td style="text-align: center;">1662</td>
+<td style="text-align: center;">6080</td>
+<td style="text-align: center;">2820</td>
+<td style="text-align: center;">2.2</td>
+</tr>
+<tr class="even">
+<td style="text-align: center;">2039</td>
+<td style="text-align: center;">1654</td>
+<td style="text-align: center;">6070</td>
+<td style="text-align: center;">2796</td>
+<td style="text-align: center;">2.2</td>
+</tr>
+<tr class="odd">
+<td style="text-align: center;">2040</td>
+<td style="text-align: center;">1600</td>
+<td style="text-align: center;">6079</td>
+<td style="text-align: center;">2893</td>
+<td style="text-align: center;">2.1</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p><strong>How to Read This Table:</strong></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 47%">
+<col style="width: 52%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Column</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Year</strong></td>
+<td>Calendar year of forecast</td>
+</tr>
+<tr class="even">
+<td><strong>Annual Total (kWh/m2)</strong></td>
+<td>Total solar energy expected per year, per square meter of panel</td>
+</tr>
+<tr class="odd">
+<td><strong>Summer Avg (Wh/m2/day)</strong></td>
+<td>Average daily energy in May-August (peak production)</td>
+</tr>
+<tr class="even">
+<td><strong>Winter Avg (Wh/m2/day)</strong></td>
+<td>Average daily energy in Nov-Feb (low production)</td>
+</tr>
+<tr class="odd">
+<td><strong>Summer/Winter Ratio</strong></td>
+<td>How many times more energy summer produces vs winter</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="year-forecast-summary" class="level2">
+<h2 class="anchored" data-anchor-id="year-forecast-summary">21-Year Forecast Summary</h2>
+<div class="cell">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb42"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Calculate overall summary using the values from 'annual_forecast'</span></span>
+<span id="cb42-2"><a href="#cb42-2" aria-hidden="true" tabindex="-1"></a>overall_summary <span class="ot">&lt;-</span> <span class="fu">tibble</span>(</span>
+<span id="cb42-3"><a href="#cb42-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">Metric =</span> <span class="fu">c</span>(</span>
+<span id="cb42-4"><a href="#cb42-4" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Forecast Period"</span>,</span>
+<span id="cb42-5"><a href="#cb42-5" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Total Years"</span>,</span>
+<span id="cb42-6"><a href="#cb42-6" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Average Annual Production"</span>,</span>
+<span id="cb42-7"><a href="#cb42-7" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Total 21-Year Production"</span>,</span>
+<span id="cb42-8"><a href="#cb42-8" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Changed labels to match the Annual Forecast table columns</span></span>
+<span id="cb42-9"><a href="#cb42-9" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Summer Daily Avg (May-Aug)"</span>,</span>
+<span id="cb42-10"><a href="#cb42-10" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Winter Daily Avg (Nov-Feb)"</span>,</span>
+<span id="cb42-11"><a href="#cb42-11" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Seasonal Variation"</span></span>
+<span id="cb42-12"><a href="#cb42-12" aria-hidden="true" tabindex="-1"></a>  ),</span>
+<span id="cb42-13"><a href="#cb42-13" aria-hidden="true" tabindex="-1"></a>  <span class="at">Value =</span> <span class="fu">c</span>(</span>
+<span id="cb42-14"><a href="#cb42-14" aria-hidden="true" tabindex="-1"></a>    <span class="st">"2020-2040"</span>,</span>
+<span id="cb42-15"><a href="#cb42-15" aria-hidden="true" tabindex="-1"></a>    <span class="st">"21 years"</span>,</span>
+<span id="cb42-16"><a href="#cb42-16" aria-hidden="true" tabindex="-1"></a>    <span class="fu">paste0</span>(<span class="fu">round</span>(<span class="fu">mean</span>(annual_forecast<span class="sc">$</span><span class="st">`</span><span class="at">Annual Total (kWh/m2)</span><span class="st">`</span>), <span class="dv">0</span>), <span class="st">" kWh/m2/year"</span>),</span>
+<span id="cb42-17"><a href="#cb42-17" aria-hidden="true" tabindex="-1"></a>    <span class="fu">paste0</span>(<span class="fu">format</span>(<span class="fu">round</span>(<span class="fu">sum</span>(annual_forecast<span class="sc">$</span><span class="st">`</span><span class="at">Annual Total (kWh/m2)</span><span class="st">`</span>), <span class="dv">0</span>), <span class="at">big.mark =</span> <span class="st">","</span>), <span class="st">" kWh/m2"</span>),</span>
+<span id="cb42-18"><a href="#cb42-18" aria-hidden="true" tabindex="-1"></a>    </span>
+<span id="cb42-19"><a href="#cb42-19" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Dynamically calculate the mean of the Summer Avg column</span></span>
+<span id="cb42-20"><a href="#cb42-20" aria-hidden="true" tabindex="-1"></a>    <span class="fu">paste0</span>(<span class="st">"~"</span>, <span class="fu">round</span>(<span class="fu">mean</span>(annual_forecast<span class="sc">$</span><span class="st">`</span><span class="at">Summer Avg (Wh/m2/day)</span><span class="st">`</span>), <span class="dv">0</span>), <span class="st">" Wh/m2/day"</span>),</span>
+<span id="cb42-21"><a href="#cb42-21" aria-hidden="true" tabindex="-1"></a>    </span>
+<span id="cb42-22"><a href="#cb42-22" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Dynamically calculate the mean of the Winter Avg column</span></span>
+<span id="cb42-23"><a href="#cb42-23" aria-hidden="true" tabindex="-1"></a>    <span class="fu">paste0</span>(<span class="st">"~"</span>, <span class="fu">round</span>(<span class="fu">mean</span>(annual_forecast<span class="sc">$</span><span class="st">`</span><span class="at">Winter Avg (Wh/m2/day)</span><span class="st">`</span>), <span class="dv">0</span>), <span class="st">" Wh/m2/day"</span>),</span>
+<span id="cb42-24"><a href="#cb42-24" aria-hidden="true" tabindex="-1"></a>    </span>
+<span id="cb42-25"><a href="#cb42-25" aria-hidden="true" tabindex="-1"></a>    <span class="co"># Update the hardcoded ratio to match the new table (approx 2.1x)</span></span>
+<span id="cb42-26"><a href="#cb42-26" aria-hidden="true" tabindex="-1"></a>    <span class="st">"~2.1x more in summer"</span></span>
+<span id="cb42-27"><a href="#cb42-27" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb42-28"><a href="#cb42-28" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb42-29"><a href="#cb42-29" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb42-30"><a href="#cb42-30" aria-hidden="true" tabindex="-1"></a><span class="fu">kable</span>(overall_summary,</span>
+<span id="cb42-31"><a href="#cb42-31" aria-hidden="true" tabindex="-1"></a>      <span class="at">caption =</span> <span class="st">"Table: 21-Year Forecast Summary Statistics"</span>,</span>
+<span id="cb42-32"><a href="#cb42-32" aria-hidden="true" tabindex="-1"></a>      <span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">"Metric"</span>, <span class="st">"Value"</span>),</span>
+<span id="cb42-33"><a href="#cb42-33" aria-hidden="true" tabindex="-1"></a>      <span class="at">align =</span> <span class="fu">c</span>(<span class="st">"l"</span>, <span class="st">"r"</span>))</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<caption>Table: 21-Year Forecast Summary Statistics</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Metric</th>
+<th style="text-align: right;">Value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Forecast Period</td>
+<td style="text-align: right;">2020-2040</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Total Years</td>
+<td style="text-align: right;">21 years</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Average Annual Production</td>
+<td style="text-align: right;">1688 kWh/m2/year</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Total 21-Year Production</td>
+<td style="text-align: right;">35,455 kWh/m2</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Summer Daily Avg (May-Aug)</td>
+<td style="text-align: right;">~6174 Wh/m2/day</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Winter Daily Avg (Nov-Feb)</td>
+<td style="text-align: right;">~2888 Wh/m2/day</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Seasonal Variation</td>
+<td style="text-align: right;">~2.1x more in summer</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+<section id="practical-considerations-for-pv-system-design" class="level2">
+<h2 class="anchored" data-anchor-id="practical-considerations-for-pv-system-design">Practical Considerations for PV System Design</h2>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Consideration</th>
+<th>Recommendation</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>System Sizing</strong></td>
+<td>Design for winter needs</td>
+<td>Winter months produce only <strong>~2,900 Wh/m²/day</strong> on average.</td>
+</tr>
+<tr class="even">
+<td><strong>Grid Connection</strong></td>
+<td>Plan to sell summer surplus</td>
+<td>Summer produces <strong>~2.1x</strong> more energy than winter.</td>
+</tr>
+<tr class="odd">
+<td><strong>Battery Storage</strong></td>
+<td>Consider for weekly smoothing</td>
+<td>While seasonality is predictable, <strong>~24%</strong> of variation is random weather.</td>
+</tr>
+<tr class="even">
+<td><strong>ROI Calculation</strong></td>
+<td>Use <strong>~1,690 kWh/m²/year</strong></td>
+<td>Conservative 20-year average derived from TSLM forecast.</td>
+</tr>
+<tr class="odd">
+<td><strong>Warranty Period</strong></td>
+<td>20-year forecast is reliable</td>
+<td>The seasonal “heartbeat” remains stable through 2040.</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<p><em>Analysis completed using R fpp3 package. Methods from ADS 506 Weeks 1-5.</em></p>
+</section>
+</section>
+
+</main>
+<!-- /main column -->
+<script id="quarto-html-after-body" type="application/javascript">
+window.document.addEventListener("DOMContentLoaded", function (event) {
+  const toggleBodyColorMode = (bsSheetEl) => {
+    const mode = bsSheetEl.getAttribute("data-mode");
+    const bodyEl = window.document.querySelector("body");
+    if (mode === "dark") {
+      bodyEl.classList.add("quarto-dark");
+      bodyEl.classList.remove("quarto-light");
+    } else {
+      bodyEl.classList.add("quarto-light");
+      bodyEl.classList.remove("quarto-dark");
+    }
+  }
+  const toggleBodyColorPrimary = () => {
+    const bsSheetEl = window.document.querySelector("link#quarto-bootstrap");
+    if (bsSheetEl) {
+      toggleBodyColorMode(bsSheetEl);
+    }
+  }
+  toggleBodyColorPrimary();  
+  const icon = "";
+  const anchorJS = new window.AnchorJS();
+  anchorJS.options = {
+    placement: 'right',
+    icon: icon
+  };
+  anchorJS.add('.anchored');
+  const isCodeAnnotation = (el) => {
+    for (const clz of el.classList) {
+      if (clz.startsWith('code-annotation-')) {                     
+        return true;
+      }
+    }
+    return false;
+  }
+  const onCopySuccess = function(e) {
+    // button target
+    const button = e.trigger;
+    // don't keep focus
+    button.blur();
+    // flash "checked"
+    button.classList.add('code-copy-button-checked');
+    var currentTitle = button.getAttribute("title");
+    button.setAttribute("title", "Copied!");
+    let tooltip;
+    if (window.bootstrap) {
+      button.setAttribute("data-bs-toggle", "tooltip");
+      button.setAttribute("data-bs-placement", "left");
+      button.setAttribute("data-bs-title", "Copied!");
+      tooltip = new bootstrap.Tooltip(button, 
+        { trigger: "manual", 
+          customClass: "code-copy-button-tooltip",
+          offset: [0, -8]});
+      tooltip.show();    
+    }
+    setTimeout(function() {
+      if (tooltip) {
+        tooltip.hide();
+        button.removeAttribute("data-bs-title");
+        button.removeAttribute("data-bs-toggle");
+        button.removeAttribute("data-bs-placement");
+      }
+      button.setAttribute("title", currentTitle);
+      button.classList.remove('code-copy-button-checked');
+    }, 1000);
+    // clear code selection
+    e.clearSelection();
+  }
+  const getTextToCopy = function(trigger) {
+      const codeEl = trigger.previousElementSibling.cloneNode(true);
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+  }
+  const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+    text: getTextToCopy
+  });
+  clipboard.on('success', onCopySuccess);
+  if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+    // For code content inside modals, clipBoardJS needs to be initialized with a container option
+    // TODO: Check when it could be a function (https://github.com/zenorocha/clipboard.js/issues/860)
+    const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+      text: getTextToCopy,
+      container: window.document.getElementById('quarto-embedded-source-code-modal')
+    });
+    clipboardModal.on('success', onCopySuccess);
+  }
+    var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+    var mailtoRegex = new RegExp(/^mailto:/);
+      var filterRegex = new RegExp('/' + window.location.host + '/');
+    var isInternal = (href) => {
+        return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+    }
+    // Inspect non-navigation links and adorn them if external
+ 	var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+    for (var i=0; i<links.length; i++) {
+      const link = links[i];
+      if (!isInternal(link.href)) {
+        // undo the damage that might have been done by quarto-nav.js in the case of
+        // links that we want to consider external
+        if (link.dataset.originalHref !== undefined) {
+          link.href = link.dataset.originalHref;
+        }
+      }
+    }
+  function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+    const config = {
+      allowHTML: true,
+      maxWidth: 500,
+      delay: 100,
+      arrow: false,
+      appendTo: function(el) {
+          return el.parentElement;
+      },
+      interactive: true,
+      interactiveBorder: 10,
+      theme: 'quarto',
+      placement: 'bottom-start',
+    };
+    if (contentFn) {
+      config.content = contentFn;
+    }
+    if (onTriggerFn) {
+      config.onTrigger = onTriggerFn;
+    }
+    if (onUntriggerFn) {
+      config.onUntrigger = onUntriggerFn;
+    }
+    window.tippy(el, config); 
+  }
+  const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+  for (var i=0; i<noterefs.length; i++) {
+    const ref = noterefs[i];
+    tippyHover(ref, function() {
+      // use id or data attribute instead here
+      let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+      try { href = new URL(href).hash; } catch {}
+      const id = href.replace(/^#\/?/, "");
+      const note = window.document.getElementById(id);
+      if (note) {
+        return note.innerHTML;
+      } else {
+        return "";
+      }
+    });
+  }
+  const xrefs = window.document.querySelectorAll('a.quarto-xref');
+  const processXRef = (id, note) => {
+    // Strip column container classes
+    const stripColumnClz = (el) => {
+      el.classList.remove("page-full", "page-columns");
+      if (el.children) {
+        for (const child of el.children) {
+          stripColumnClz(child);
+        }
+      }
+    }
+    stripColumnClz(note)
+    if (id === null || id.startsWith('sec-')) {
+      // Special case sections, only their first couple elements
+      const container = document.createElement("div");
+      if (note.children && note.children.length > 2) {
+        container.appendChild(note.children[0].cloneNode(true));
+        for (let i = 1; i < note.children.length; i++) {
+          const child = note.children[i];
+          if (child.tagName === "P" && child.innerText === "") {
+            continue;
+          } else {
+            container.appendChild(child.cloneNode(true));
+            break;
+          }
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(container);
+        }
+        return container.innerHTML
+      } else {
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        return note.innerHTML;
+      }
+    } else {
+      // Remove any anchor links if they are present
+      const anchorLink = note.querySelector('a.anchorjs-link');
+      if (anchorLink) {
+        anchorLink.remove();
+      }
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(note);
+      }
+      // TODO in 1.5, we should make sure this works without a callout special case
+      if (note.classList.contains("callout")) {
+        return note.outerHTML;
+      } else {
+        return note.innerHTML;
+      }
+    }
+  }
+  for (var i=0; i<xrefs.length; i++) {
+    const xref = xrefs[i];
+    tippyHover(xref, undefined, function(instance) {
+      instance.disable();
+      let url = xref.getAttribute('href');
+      let hash = undefined; 
+      if (url.startsWith('#')) {
+        hash = url;
+      } else {
+        try { hash = new URL(url).hash; } catch {}
+      }
+      if (hash) {
+        const id = hash.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note !== null) {
+          try {
+            const html = processXRef(id, note.cloneNode(true));
+            instance.setContent(html);
+          } finally {
+            instance.enable();
+            instance.show();
+          }
+        } else {
+          // See if we can fetch this
+          fetch(url.split('#')[0])
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.getElementById(id);
+            if (note !== null) {
+              const html = processXRef(id, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      } else {
+        // See if we can fetch a full url (with no hash to target)
+        // This is a special case and we should probably do some content thinning / targeting
+        fetch(url)
+        .then(res => res.text())
+        .then(html => {
+          const parser = new DOMParser();
+          const htmlDoc = parser.parseFromString(html, "text/html");
+          const note = htmlDoc.querySelector('main.content');
+          if (note !== null) {
+            // This should only happen for chapter cross references
+            // (since there is no id in the URL)
+            // remove the first header
+            if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+              note.children[0].remove();
+            }
+            const html = processXRef(null, note);
+            instance.setContent(html);
+          } 
+        }).finally(() => {
+          instance.enable();
+          instance.show();
+        });
+      }
+    }, function(instance) {
+    });
+  }
+      let selectedAnnoteEl;
+      const selectorForAnnotation = ( cell, annotation) => {
+        let cellAttr = 'data-code-cell="' + cell + '"';
+        let lineAttr = 'data-code-annotation="' +  annotation + '"';
+        const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+        return selector;
+      }
+      const selectCodeLines = (annoteEl) => {
+        const doc = window.document;
+        const targetCell = annoteEl.getAttribute("data-target-cell");
+        const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+        const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+        const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+        const lineIds = lines.map((line) => {
+          return targetCell + "-" + line;
+        })
+        let top = null;
+        let height = null;
+        let parent = null;
+        if (lineIds.length > 0) {
+            //compute the position of the single el (top and bottom and make a div)
+            const el = window.document.getElementById(lineIds[0]);
+            top = el.offsetTop;
+            height = el.offsetHeight;
+            parent = el.parentElement.parentElement;
+          if (lineIds.length > 1) {
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+            height = bottom - top;
+          }
+          if (top !== null && height !== null && parent !== null) {
+            // cook up a div (if necessary) and position it 
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            div.style.top = top - 2 + "px";
+            div.style.height = height + 4 + "px";
+            div.style.left = 0;
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            gutterDiv.style.top = top - 2 + "px";
+            gutterDiv.style.height = height + 4 + "px";
+          }
+          selectedAnnoteEl = annoteEl;
+        }
+      };
+      const unselectCodeLines = () => {
+        const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+        elementsIds.forEach((elId) => {
+          const div = window.document.getElementById(elId);
+          if (div) {
+            div.remove();
+          }
+        });
+        selectedAnnoteEl = undefined;
+      };
+        // Handle positioning of the toggle
+    window.addEventListener(
+      "resize",
+      throttle(() => {
+        elRect = undefined;
+        if (selectedAnnoteEl) {
+          selectCodeLines(selectedAnnoteEl);
+        }
+      }, 10)
+    );
+    function throttle(fn, ms) {
+    let throttle = false;
+    let timer;
+      return (...args) => {
+        if(!throttle) { // first call gets through
+            fn.apply(this, args);
+            throttle = true;
+        } else { // all the others get throttled
+            if(timer) clearTimeout(timer); // cancel #2
+            timer = setTimeout(() => {
+              fn.apply(this, args);
+              timer = throttle = false;
+            }, ms);
+        }
+      };
+    }
+      // Attach click handler to the DT
+      const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+      for (const annoteDlNode of annoteDls) {
+        annoteDlNode.addEventListener('click', (event) => {
+          const clickedEl = event.target;
+          if (clickedEl !== selectedAnnoteEl) {
+            unselectCodeLines();
+            const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+            if (activeEl) {
+              activeEl.classList.remove('code-annotation-active');
+            }
+            selectCodeLines(clickedEl);
+            clickedEl.classList.add('code-annotation-active');
+          } else {
+            // Unselect the line
+            unselectCodeLines();
+            clickedEl.classList.remove('code-annotation-active');
+          }
+        });
+      }
+  const findCites = (el) => {
+    const parentEl = el.parentElement;
+    if (parentEl) {
+      const cites = parentEl.dataset.cites;
+      if (cites) {
+        return {
+          el,
+          cites: cites.split(' ')
+        };
+      } else {
+        return findCites(el.parentElement)
+      }
+    } else {
+      return undefined;
+    }
+  };
+  var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+  for (var i=0; i<bibliorefs.length; i++) {
+    const ref = bibliorefs[i];
+    const citeInfo = findCites(ref);
+    if (citeInfo) {
+      tippyHover(citeInfo.el, function() {
+        var popup = window.document.createElement('div');
+        citeInfo.cites.forEach(function(cite) {
+          var citeDiv = window.document.createElement('div');
+          citeDiv.classList.add('hanging-indent');
+          citeDiv.classList.add('csl-entry');
+          var biblioDiv = window.document.getElementById('ref-' + cite);
+          if (biblioDiv) {
+            citeDiv.innerHTML = biblioDiv.innerHTML;
+          }
+          popup.appendChild(citeDiv);
+        });
+        return popup.innerHTML;
+      });
+    }
+  }
+});
+</script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>
